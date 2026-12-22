@@ -14,8 +14,10 @@
 
 (def lib-name ({:macos "libtcc.dylib" :linux "libtcc.so" :windows "libtcc.dll"} os))
 
+(def version (str "tinycc-" (subs commit 0 7)))
+
 (defn archive-name [os arch]
-  (str "tinycc-" (subs commit 0 7) "-" (name os) "-" (name arch)))
+  (str version "-" (name os) "-" (name arch)))
 
 (def macos-sdks
   ["/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk"
@@ -119,10 +121,21 @@
     (doseq [f (fs/glob (fs/path out "lib") "*.{lib,exp}")]
       (fs/delete f))
     (fs/copy (fs/path src "COPYING") out)
+    (fs/copy-tree "licenses/tinycc" (fs/path out "licenses"))
+    (fs/move (fs/path out "licenses" "NOTICE") out)
     (spit (fs/file out "SOURCE") (str repo "/tree/" commit "\n"))
     (fs/delete-if-exists zip)
     (fs/zip zip [(str out)] {:root (str target)})
     (println (str zip))))
+
+(defn source
+  "Writes the TinyCC source of the pinned commit to a zip file in target/."
+  [_]
+  (let [src (fs/absolutize "target/tinycc-src")
+        zip (str (fs/absolutize (fs/path "target" (str version "-source.zip"))))]
+    (fetch-source src)
+    (shell {:dir (str src)} "git" "archive" "--format=zip" (str "--prefix=" version "/") "-o" zip "HEAD")
+    (println zip)))
 
 (defn run-tests
   "Unzips the archive for this platform and runs test/tinycc.clj with it."

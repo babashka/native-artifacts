@@ -10,8 +10,7 @@ archive does not change. A new build gets a new tag.
 ## TinyCC
 
 Archives of `libtcc` from [TinyCC](https://repo.or.cz/tinycc.git), for macOS and
-Linux (glibc) on aarch64 and x86_64, and for Windows on x86_64. TinyCC has the
-LGPL license, which is in each archive.
+Linux (glibc) on aarch64 and x86_64, and for Windows on x86_64.
 
 To use a build, copy `manifest.edn` from its
 [release](https://github.com/babashka/native-artifacts/releases) to
@@ -31,3 +30,12 @@ bb tinycc:test
 
 To release, push a tag of the TinyCC commit and a build number, such as
 `tinycc-3d75aa8-1`.
+
+## License
+
+The code in this repository has the MIT license, see [LICENSE](LICENSE).
+
+The archives have the licenses of the libraries in them. TinyCC has the LGPL,
+and some of its runtime files have other licenses. See
+[NOTICE](licenses/tinycc/NOTICE), which is in each archive with the license
+texts. Each release also has the TinyCC source.

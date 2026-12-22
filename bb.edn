@@ -5,6 +5,8 @@
                 :exec-fn tinycc/build}
   tinycc:test {:doc "Test the archive for this platform. Pass --jvm to test on the JVM"
                :exec-fn tinycc/run-tests}
+  tinycc:source {:doc "Write the TinyCC source to a zip file in target/"
+                 :exec-fn tinycc/source}
   tinycc:manifest {:doc "Print the manifest for the archives in --dir and a release --tag"
                    :exec-fn tinycc/manifest}
   lint {:doc "Run clj-kondo"

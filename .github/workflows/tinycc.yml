@@ -4,9 +4,9 @@ on:
   push:
     branches: ["**"]
     tags: ["tinycc-*"]
-    paths: ["bb/tinycc.clj", "test/tinycc.clj", ".github/workflows/tinycc.yml", "bb.edn", "deps.edn"]
+    paths: ["bb/tinycc.clj", "test/tinycc.clj", "licenses/tinycc/**", ".github/workflows/tinycc.yml", "bb.edn", "deps.edn"]
   pull_request:
-    paths: ["bb/tinycc.clj", "test/tinycc.clj", ".github/workflows/tinycc.yml", "bb.edn", "deps.edn"]
+    paths: ["bb/tinycc.clj", "test/tinycc.clj", "licenses/tinycc/**", ".github/workflows/tinycc.yml", "bb.edn", "deps.edn"]
 
 permissions:
   contents: read
@@ -73,6 +73,9 @@ jobs:
         with:
           bb: latest
 
+      # the LGPL requires the source next to the binaries
+      - run: bb tinycc:source
+
       # fails if the release exists, so a published archive does not change
       - name: Release
         env:
@@ -80,4 +83,4 @@ jobs:
         run: |
           bb tinycc:manifest --tag "$GITHUB_REF_NAME" --dir dist > manifest.edn
           cat manifest.edn
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*.zip manifest.edn
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*.zip target/tinycc-*-source.zip manifest.edn
