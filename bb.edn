@@ -1,0 +1,11 @@
+{:paths ["bb"]
+ :deps {org.babashka/artifact {:mvn/version "0.1.1"}}
+ :tasks
+ {tinycc:build {:doc "Build libtcc for this platform into target/"
+                :exec-fn tinycc/build}
+  tinycc:test {:doc "Test the archive for this platform. Pass --jvm to test on the JVM"
+               :exec-fn tinycc/run-tests}
+  tinycc:manifest {:doc "Print the manifest for the archives in --dir and a release --tag"
+                   :exec-fn tinycc/manifest}
+  lint {:doc "Run clj-kondo"
+        :task (shell "clj-kondo --lint bb test bb.edn deps.edn")}}}

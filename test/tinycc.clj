@@ -1,6 +1,6 @@
 ;; Compiles and calls C with the libtcc at the given path.
 ;;
-;;   bb tinycc/test.clj <path of libtcc>
+;;   bb test/tinycc.clj <path of libtcc>
 
 (require '[babashka.ffi :as ffi]
          '[clojure.java.io :as io]

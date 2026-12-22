@@ -4,9 +4,9 @@ on:
   push:
     branches: ["**"]
     tags: ["tinycc-*"]
-    paths: ["tinycc/**", ".github/workflows/tinycc.yml", "deps.edn"]
+    paths: ["bb/tinycc.clj", "test/tinycc.clj", ".github/workflows/tinycc.yml", "bb.edn", "deps.edn"]
   pull_request:
-    paths: ["tinycc/**", ".github/workflows/tinycc.yml", "deps.edn"]
+    paths: ["bb/tinycc.clj", "test/tinycc.clj", ".github/workflows/tinycc.yml", "bb.edn", "deps.edn"]
 
 permissions:
   contents: read
@@ -24,9 +24,6 @@ jobs:
           - {platform: linux-x86_64, os: ubuntu-22.04}
           - {platform: windows-x86_64, os: windows-2022}
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -42,21 +39,20 @@ jobs:
       - uses: DeLaGuardo/setup-clojure@13.4
         with:
           cli: latest
+          bb: latest
 
-      - name: Build
-        run: tinycc/build.sh
+      - run: bb tinycc:build
 
-      # on the unpacked archive, as a user gets it
-      - name: Test
-        run: |
-          mkdir target/test
-          tar -xzf target/tinycc-*.tar.gz -C target/test
-          clojure -M:test tinycc/test.clj target/test/*/lib/libtcc.*
+      - run: bb tinycc:test --jvm
+
+      # setup-clojure can install a static bb on Linux, which cannot load a library
+      - run: bb tinycc:test
+        if: runner.os != 'Linux'
 
       - uses: actions/upload-artifact@v4
         with:
           name: tinycc-${{ matrix.platform }}
-          path: target/tinycc-*.tar.gz
+          path: target/tinycc-*.zip
           if-no-files-found: error
 
   release:
@@ -73,11 +69,15 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # fails if the release exists, so a published file does not change
+      - uses: DeLaGuardo/setup-clojure@13.4
+        with:
+          bb: latest
+
+      # fails if the release exists, so a published archive does not change
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tinycc/manifest.sh "$GITHUB_REF_NAME" dist > manifest.edn
+          bb tinycc:manifest --tag "$GITHUB_REF_NAME" --dir dist > manifest.edn
           cat manifest.edn
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Built from $(. tinycc/version.env; echo "$TINYCC_REPO/tree/$TINYCC_COMMIT")" dist/*.tar.gz manifest.edn
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*.zip manifest.edn

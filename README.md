@@ -21,11 +21,12 @@ Pass the `lib/tcc` directory of the archive to `tcc_set_lib_path`. To use system
 headers on macOS, install the Xcode command line tools. On Linux, install the C
 library development files, such as `libc6-dev`.
 
-To build and test on macOS or Linux:
+To build and test, run these tasks. They need git and a C compiler: `cc`, or
+`cl` on Windows.
 
 ```shell
-tinycc/build.sh
-bb tinycc/test.clj target/tinycc-*/lib/libtcc.*
+bb tinycc:build
+bb tinycc:test
 ```
 
 To release, push a tag of the TinyCC commit and a build number, such as
